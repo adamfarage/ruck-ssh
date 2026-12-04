@@ -126,6 +126,19 @@ dotnet publish src/RuckSsh -c Release -o publish
 - macOS and Ubuntu versions
 - Code signing and a winget package
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Adam Farage](https://github.com/adamfarage)
+- Approvers: [Adam Farage](https://github.com/adamfarage)
+
+Every signed release is built by GitHub Actions from this repository's source and approved by hand before signing.
+
+## Privacy
+
+Ruck sends nothing anywhere unless you ask it to, with one exception: once a day it asks GitHub (api.github.com) whether a newer release exists, and shows a link in the status bar if one does. It never downloads anything. A setting to turn this check off is coming in v1.0.1.
+
 ## Contributing
 
 Issues and pull requests are welcome. Ruck stays light by building on the platform's own tools, with custom code only where there's no other way.
