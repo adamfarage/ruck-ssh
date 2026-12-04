@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish
+        run: dotnet publish src/RuckSsh -c Release -o publish -warnaserror
+      - name: Zip and hash
+        shell: pwsh
+        run: |
+          $zip = "ruck-${{ github.ref_name }}-win-x64.zip"
+          Compress-Archive -Path publish\ruck.exe -DestinationPath $zip
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  $zip" | Out-File -Encoding ascii "$zip.sha256"
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "ruck-${{ github.ref_name }}-win-x64.zip" "ruck-${{ github.ref_name }}-win-x64.zip.sha256" --title "Ruck SSH ${{ github.ref_name }}" --generate-notes

@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in Ruck SSH doesn't work as expected
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ruck SSH version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 25H2"
+  - type: textarea
+    id: crash
+    attributes:
+      label: crash.log
+      description: If Ruck wrote a crash.log next to ruck.exe, paste the relevant part. Remove host names you don't want public.

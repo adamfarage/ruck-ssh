@@ -1,0 +1,6 @@
+* text=auto
+CLAUDE.md export-ignore
+AGENTS.md export-ignore
+Launch-Goals.md export-ignore
+QA-*.md export-ignore
+publish/ export-ignore

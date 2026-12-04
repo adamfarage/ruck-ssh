@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+config.json
+crash.log
+keys/
+logs/
+ruck.location
+config.json.bad
+config.json.tmp

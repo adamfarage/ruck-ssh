@@ -1,0 +1,118 @@
+<Window x:Class="RuckSsh.Views.QuickConnectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:RuckSsh.ViewModels"
+        Title="Quick connect"
+        Width="712" SizeToContent="Height"
+        Style="{StaticResource DialogWindow}"
+        Loaded="Window_Loaded"
+        Deactivated="Window_Deactivated"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <!-- Separate window on purpose: WPF content can't overlay the terminal control (airspace). -->
+    <Border Style="{StaticResource DialogCard}">
+        <DockPanel>
+            <!-- Search -->
+            <Border DockPanel.Dock="Top" Height="52" Padding="16,0" BorderBrush="{StaticResource Line2Brush}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE721;" FontSize="16" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,10,0" />
+                    <Border DockPanel.Dock="Right" Style="{StaticResource Kbd}">
+                        <TextBlock Text="Esc" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                    </Border>
+                    <TextBox x:Name="QueryBox"
+                             Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextBrush}"
+                             CaretBrush="{StaticResource TextBrush}" SelectionBrush="{StaticResource AccentBrush}"
+                             FontSize="15" VerticalContentAlignment="Center"
+                             AutomationProperties.Name="Search saved hosts, tailnet nodes and NetBird peers, or type a greater-than sign for snippets" />
+                </DockPanel>
+            </Border>
+
+            <!-- Footer -->
+            <Border DockPanel.Dock="Bottom" Padding="18,10" BorderBrush="{StaticResource Line2Brush}" BorderThickness="0,1,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Footer}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource Kbd}"><TextBlock Text="Enter" FontSize="11" Foreground="{StaticResource TextSoftBrush}" /></Border>
+                        <TextBlock Text="new tab" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,16,0" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl Enter" FontSize="11" Foreground="{StaticResource TextSoftBrush}" /></Border>
+                        <TextBlock Text="this tab" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,16,0" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Kbd}"><TextBlock Text="Alt Enter" FontSize="11" Foreground="{StaticResource TextSoftBrush}" /></Border>
+                        <TextBlock Text="edit" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,16,0" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl S" FontSize="11" Foreground="{StaticResource TextSoftBrush}" /></Border>
+                        <TextBlock Text="save" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="Save a tailnet or NetBird node to a folder" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Snippet mode with nothing to send to -->
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Hint}" Visibility="{Binding Hint, Converter={StaticResource NullToCollapsed}}"
+                       FontSize="13" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="18,14,18,6" />
+
+            <!-- Results -->
+            <ListBox x:Name="ResultsList"
+                     Style="{StaticResource PlainList}"
+                     ItemsSource="{Binding View}"
+                     SelectedItem="{Binding Selected}"
+                     MaxHeight="400" Margin="8"
+                     MouseDoubleClick="Results_MouseDoubleClick">
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource SectionLabel}" Margin="10,10,0,4" />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource RowItem}">
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:QuickConnectItem}">
+                        <DockPanel MinHeight="44" Background="Transparent">
+                            <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="8" Height="8" Margin="2,0,12,0" VerticalAlignment="Center" Fill="{StaticResource GreenBrush}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <ItemsControl x:Name="ItemName" ItemsSource="{Binding Runs}" FontWeight="Medium" Focusable="False" IsHitTestVisible="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:NameRun}">
+                                            <TextBlock x:Name="Run" Text="{Binding Text}" />
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Hit}" Value="True">
+                                                    <Setter TargetName="Run" Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                                    <Setter TargetName="Run" Property="FontWeight" Value="Bold" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="ItemDetail" Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Host.IsOnline}" Value="False">
+                                <Setter TargetName="Dot" Property="Fill" Value="Transparent" />
+                                <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource TextDimBrush}" />
+                                <Setter TargetName="Dot" Property="StrokeThickness" Value="1.5" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Host}" Value="{x:Null}">
+                                <Setter TargetName="Dot" Property="Fill" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="ItemName" Property="FontFamily" Value="{StaticResource MonoFont}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Detail}" Value="">
+                                <Setter TargetName="ItemDetail" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Border>
+</Window>
